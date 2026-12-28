@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080809">
+<title>RedXBlack • BayzXDanz</title>
+<style>
+:root{--bg:#060607;--panel:#111114;--panel2:#17171b;--line:#29292f;--red:#f3293c;--red-dark:#8b0d1b;--muted:#9999a3;--white:#f5f5f7}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#2a090f 0,transparent 42%),#050506;color:var(--white);font:15px Inter,system-ui,-apple-system,Arial,sans-serif;min-height:100vh;overflow-x:hidden}
+button,input,select,textarea{font:inherit}
+body,body *{-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+/* SHELL */
+.shell{width:min(100%,480px);margin:auto;min-height:100vh;padding:16px 15px 96px;position:relative}
+.shell:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;background:linear-gradient(135deg,transparent 48%,#a31525 49%,transparent 50%);background-size:150px 150px}
+
+/* TOP BAR */
+.top{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 20px;position:relative;z-index:2}
+.brand{border:1px solid #442329;border-radius:30px;padding:8px 16px;background:rgba(17,17,20,.9);font-weight:800;letter-spacing:.6px;display:flex;align-items:center;gap:8px;box-shadow:0 0 18px #f3293c22}
+.brand svg{width:18px;height:18px;color:var(--red)}
+.gear{width:40px;height:40px;border:1px solid #3b3b42;border-radius:50%;background:#111114;color:#eee;display:grid;place-items:center;transition:.2s}
+.gear:active{transform:scale(.92);border-color:var(--red)}
+
+/* HEADINGS & CARDS */
+h1{font-size:28px;margin:8px 0 4px;letter-spacing:-.8px}
+h2{font-size:19px;margin:0 0 12px}
+.sub{color:var(--muted);font-size:12px;margin-bottom:16px}
+.card{background:linear-gradient(145deg,#151519,#0d0d10);border:1px solid #28282e;border-radius:22px;padding:16px;margin:12px 0;box-shadow:0 12px 35px #0009}
+.section-title{font-weight:750;font-size:16px;margin:20px 0 10px;letter-spacing:.2px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.muted{color:var(--muted);font-size:12px}
+.smallnote{font-size:11px;line-height:1.6;color:#8f8f98}
+
+/* INPUTS & BUTTONS */
+.field{width:100%;padding:14px 15px;border-radius:15px;background:#09090b;border:1px solid #35353b;color:#fff;outline:none;margin:6px 0;transition:.2s}
+.field:focus{border-color:var(--red);box-shadow:0 0 0 3px #f3293c22}
+.btn{border:0;border-radius:15px;padding:13px 16px;background:linear-gradient(90deg,#9b0e1e,#f3293c);color:#fff;font-weight:800;width:100%;box-shadow:0 0 22px #ed203044;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.16s;text-decoration:none}
+.btn:active{transform:scale(.97)}
+.btn.secondary{background:#18181d;border:1px solid #383842;box-shadow:none;color:#f5f5f7}
+.btn.small{width:auto;padding:8px 13px;font-size:12px;border-radius:12px}
+
+/* FINGERPRINT & CHOICE SCREEN */
+.overlay-screen{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 35%,#350a11 0,#070708 60%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;overflow:hidden}
+.fp-brand{font-size:32px;font-weight:900;letter-spacing:2.5px;margin-bottom:4px;text-shadow:0 0 28px #f3293c88}
+.fp-platform{font-size:11px;letter-spacing:3px;color:#ff5e6c;text-transform:uppercase;margin-bottom:4px;font-weight:700}
+.fp-sub{color:var(--muted);font-size:13px;margin-bottom:38px}
+.fp-ring-wrap{position:relative;width:168px;height:168px;display:grid;place-items:center;margin-bottom:28px;cursor:pointer;touch-action:none}
+.fp-svg-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.fp-ring-bg{fill:none;stroke:#241418;stroke-width:6}
+.fp-ring-prog{fill:none;stroke:var(--red);stroke-width:6;stroke-linecap:round;stroke-dasharray:471;stroke-dashoffset:471;filter:drop-shadow(0 0 8px #f3293c)}
+.fp-btn{width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,#240d12,#0c0c0f);border:2px solid #4a1c24;display:grid;place-items:center;color:#ff4757;box-shadow:0 0 35px #f3293c28;transition:transform .15s,box-shadow .15s}
+.fp-ring-wrap.holding .fp-btn{transform:scale(.94);box-shadow:0 0 50px #f3293c88;border-color:var(--red)}
+.fp-btn svg{width:68px;height:68px}
+.fp-status{font-size:13px;font-weight:700;letter-spacing:.8px;color:#eee;min-height:20px}
+.choice-box{width:min(100%,340px);margin-top:26px;display:flex;flex-direction:column;gap:12px;animation:fadeUp .35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* 10s SAMURAI INTRO ANIMATION */
+#introScreen{background:#040405}
+.samurai-bg-moon{position:absolute;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,#e11d36 0%,#7a0817 48%,transparent 72%);filter:blur(2px);opacity:.45;animation:moonPulse 3s ease-in-out infinite alternate;pointer-events:none}
+@keyframes moonPulse{from{transform:scale(.92);opacity:.35}to{transform:scale(1.08);opacity:.6}}
+.slash-line{position:absolute;width:160%;height:3px;background:linear-gradient(90deg,transparent,#fff,#ff2d42,transparent);box-shadow:0 0 18px #ff2d42,0 0 35px #ff2d42;top:50%;left:-30%;transform:rotate(-24deg) scaleX(0);opacity:0;pointer-events:none}
+.slash-line.s1{animation:katanaSlash1 10s linear infinite}
+.slash-line.s2{transform:rotate(18deg) scaleX(0);top:46%;animation:katanaSlash2 10s linear infinite}
+@keyframes katanaSlash1{
+  0%,10%{transform:rotate(-24deg) scaleX(0);opacity:0}
+  12%{transform:rotate(-24deg) scaleX(1);opacity:1}
+  16%{transform:rotate(-24deg) scaleX(1);opacity:0}
+  50%,60%{transform:rotate(-24deg) scaleX(0);opacity:0}
+  62%{transform:rotate(-24deg) scaleX(1);opacity:1}
+  66%,100%{transform:rotate(-24deg) scaleX(1);opacity:0}
+}
+@keyframes katanaSlash2{
+  0%,32%{transform:rotate(18deg) scaleX(0);opacity:0}
+  34%{transform:rotate(18deg) scaleX(1);opacity:1}
+  38%{transform:rotate(18deg) scaleX(1);opacity:0}
+  80%,82%{transform:rotate(18deg) scaleX(0);opacity:0}
+  84%{transform:rotate(18deg) scaleX(1);opacity:1}
+  88%,100%{transform:rotate(18deg) scaleX(1);opacity:0}
+}
+.samurai-stage{position:relative;z-index:2;width:170px;height:170px;display:grid;place-items:center;margin-bottom:18px}
+.samurai-svg{width:150px;height:150px;filter:drop-shadow(0 0 22px #f3293c99);animation:samuraiFloat 2.4s ease-in-out infinite alternate}
+@keyframes samuraiFloat{from{transform:translateY(4px) scale(.97)}to{transform:translateY(-6px) scale(1.03)}}
+.samurai-title{position:relative;z-index:2;font-size:32px;font-weight:900;letter-spacing:4px;text-shadow:0 0 24px #f3293c,0 2px 0 #4a0710;margin:0}
+.samurai-jp{position:relative;z-index:2;font-size:13px;letter-spacing:8px;color:#ff4757;margin:6px 0 4px;font-weight:700}
+.samurai-sub{position:relative;z-index:2;color:#a0a0ab;font-size:12px;margin-bottom:18px}
+.intro-skip{position:absolute;top:22px;right:20px;z-index:10;background:rgba(24,24,30,.9);border:1px solid #4e222a;color:#fff;padding:8px 16px;border-radius:20px;font-size:12px;font-weight:700}
+.intro-skip:active{transform:scale(.94)}
+.intro-bar-wrap{position:relative;z-index:2;width:min(100%,280px);height:6px;background:#1b1b21;border-radius:10px;overflow:hidden;margin:8px 0 10px;border:1px solid #2e1d22}
+.intro-bar{height:100%;width:0%;background:linear-gradient(90deg,#7a0916,#ff2d42,#fff);border-radius:10px;transition:width .1s linear;box-shadow:0 0 12px #f3293c}
+.ember{position:absolute;width:4px;height:4px;border-radius:50%;background:#ff3b4e;box-shadow:0 0 10px #ff3b4e;bottom:-10px;opacity:0;animation:emberRise 4s linear infinite;pointer-events:none}
+@keyframes emberRise{
+  0%{transform:translateY(0) translateX(0) scale(1);opacity:0}
+  15%{opacity:.9}
+  85%{opacity:.6}
+  100%{transform:translateY(-105vh) translateX(30px) scale(.2);opacity:0}
+}
+
+/* LOGIN VIEW */
+.login{min-height:calc(100vh - 40px);display:flex;flex-direction:column;justify-content:center}
+.login-logo{width:90px;height:90px;border-radius:26px;margin:0 auto 20px;background:radial-gradient(circle,#f43a4a,#7a0c18);display:grid;place-items:center;box-shadow:0 0 40px #e22a3b66}
+.login-logo svg{width:46px;height:46px;color:#fff}
+.login h2{text-align:center;letter-spacing:.5px}
+.login .sub{text-align:center;line-height:1.7}
+.notice{font-size:11px;color:#888;text-align:center;margin-top:18px}
+
+/* HERO */
+.hero{height:178px;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 42%,#5c1721,#151116 48%,#080809);display:grid;place-items:center;position:relative;cursor:pointer;border:1px solid #3f2228}
+.hero:before{content:"✦";font-size:90px;color:#fff;opacity:.1;text-shadow:0 0 30px #f33;position:absolute}
+.hero strong{font-size:30px;letter-spacing:4px;text-shadow:0 0 20px #f22;z-index:1}
+.hero-preview{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
+.hero-hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:9px;letter-spacing:1.5px;color:#ffffffaa;z-index:3;text-shadow:0 1px 8px #000}
+.hero:has(.hero-preview:not(.hidden)) .hero-hint,
+.hero:has(.hero-preview:not(.hidden)) #heroWordmark{display:none}
+
+/* PROFILE & QUICK ACTIONS */
+.profile{display:flex;justify-content:space-between;align-items:center;margin:10px 0 14px}
+.online{color:#4cda88}
+.role{color:#ff5260;background:#3b1118;border:1px solid #5e1f2a;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:800;letter-spacing:.5px}
+.meta{display:flex;justify-content:space-between;color:#aaa;font-size:11px}
+.meta b{display:block;color:#eee;font-size:14px;margin-top:4px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{border:1px solid #29292e;border-radius:18px;background:linear-gradient(145deg,#131317,#0d0d10);padding:17px 8px;text-align:center;color:#eee;transition:transform .16s,border-color .16s}
+.tile:active{transform:scale(.96);border-color:var(--red)}
+.tile span{display:grid;place-items:center;width:40px;height:40px;margin:0 auto 9px;border:1px solid #54232b;border-radius:13px;background:linear-gradient(145deg,#2a1016,#110c0e);color:#ff4659}
+.tile span svg{width:20px;height:20px}
+.tile b{font-size:13px}
+
+/* BOTTOM NAV */
+.nav{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:min(calc(100% - 24px),450px);display:flex;justify-content:space-around;gap:3px;background:rgba(15,15,19,.92);border:1px solid #34343a;border-radius:28px;padding:8px 6px;z-index:20;backdrop-filter:blur(16px);box-shadow:0 12px 35px #000c}
+.nav button{background:none;border:0;color:#8e8e98;min-width:56px;font-size:10px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0;transition:.18s}
+.nav button svg{width:21px;height:21px}
+.nav button.active{color:#ff3d52}
+
+/* LISTS & BUG OPTIONS */
+.tableline{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #242429;font-size:12px}
+.tableline:last-child{border-bottom:0}
+.tag{font-size:9px;color:#ccc;background:#25252b;border:1px solid #34343d;border-radius:12px;padding:4px 8px;font-weight:700}
+.danger{color:#ff6571}.success{color:#55d996}
+.bug-options{margin-top:13px;border:1px solid #303037;border-radius:17px;overflow:hidden;background:#0b0b0e}
+.bug-option{display:flex;align-items:center;gap:12px;width:100%;padding:14px 13px;background:transparent;color:#eee;border:0;border-bottom:1px solid #24242a;text-align:left;font-weight:600}
+.bug-option:last-child{border-bottom:0}.bug-option.selected{background:#1b1115}
+.bug-symbol{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#ff5264;background:#32131a;border:1px solid #57212b;font-size:16px}
+.bug-option>span:nth-child(2){flex:1}.check{color:#ff5365;font-size:17px;font-weight:800}
+
+/* TOOLS */
+.tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.tool-card{min-height:118px;text-align:left;border:1px solid #30252a;border-radius:18px;padding:15px;background:linear-gradient(145deg,#171317,#0d0d10);color:#f5f5f7}
+.tool-card .tool-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:#32131a;border:1px solid #61212d;color:#ff5365;margin-bottom:12px}
+.tool-card .tool-icon svg{width:20px;height:20px}
+.tool-card b{display:block;font-size:14px}.tool-card small{display:block;color:#9999a3;font-size:10px;margin-top:5px}
+.juz-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.juz-btn{padding:13px 5px;border:1px solid #333039;border-radius:13px;background:#111115;color:#eee;font-weight:700}
+.juz-btn.selected{border-color:#e83247;background:#2a1016;color:#ff6473}
+.ayah{padding:15px 0;border-bottom:1px solid #29292e}
+.ayah-ar{font-size:24px;line-height:2.05;text-align:right;direction:rtl;font-family:serif}
+.ayah-meta{font-size:10px;color:#ff6473;margin-top:7px}
+.calc-display{width:100%;font-size:27px;text-align:right;padding:18px;border-radius:15px;background:#08080a;border:1px solid #363039;color:#fff}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.calc-grid button{padding:15px 4px;border:1px solid #333039;border-radius:13px;background:#171419;color:#fff;font-weight:700}
+.calc-grid button.op{color:#ff6473;border-color:#59202b;background:#241116}
+.qr-image{display:block;max-width:100%;width:220px;height:220px;object-fit:contain;margin:12px auto;background:#fff;border-radius:12px;padding:8px}
+
+/* MUSIC PLAYER CARD */
+.music-box{background:#0b0b0e;border:1px solid #2e2428;border-radius:16px;padding:13px;margin-top:10px}
+.music-title{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:8px}
+.music-controls{display:flex;align-items:center;gap:10px}
+.vol-slider{flex:1;accent-color:var(--red)}
+
+
+/* LOGIN ERROR MODAL */
+.error-modal-overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:24px;animation:fadeInOverlay .2s ease}
+@keyframes fadeInOverlay{from{opacity:0}to{opacity:1}}
+.error-modal-card{width:min(100%,340px);background:#121216;border:1px solid #3d1d24;border-radius:26px;padding:30px 24px 24px;text-align:center;box-shadow:0 20px 60px #000c,0 0 35px #f3293c28;animation:popInModal .28s cubic-bezier(.16,1,.3,1)}
+@keyframes popInModal{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+.error-modal-icon{width:72px;height:72px;border-radius:50%;background:rgba(243,41,60,.15);border:2px solid rgba(243,41,60,.35);display:grid;place-items:center;margin:0 auto 20px;color:#ff4757;box-shadow:0 0 28px rgba(243,41,60,.25)}
+.error-modal-icon svg{width:34px;height:34px}
+.error-modal-title{font-size:21px;font-weight:800;letter-spacing:.3px;color:#fff;margin:0 0 10px}
+.error-modal-desc{font-size:13px;color:#a0a0ab;line-height:1.6;margin:0 0 24px}
+.error-modal-btn{width:100%;border:0;border-radius:16px;padding:13px 16px;background:linear-gradient(90deg,#9b0e1e,#f3293c);color:#fff;font-weight:800;font-size:14px;box-shadow:0 0 22px #ed203044;cursor:pointer;transition:transform .15s}
+.error-modal-btn:active{transform:scale(.97)}
+
+/* TOAST */
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#202026;border:1px solid #4d282f;padding:11px 16px;border-radius:20px;z-index:100;font-size:12px;box-shadow:0 8px 30px #000}
+</style>
+</head>
+<body>
+
+<!-- 1. FINGERPRINT LOCK SCREEN -->
+<section id="fpScreen" class="overlay-screen">
+  <div class="fp-platform">BayzXDanz Platform</div>
+  <div class="fp-brand">RedXBlack</div>
+  <div class="fp-sub">Sistem Autentikasi Biometrik</div>
+
+  <div class="fp-ring-wrap" id="fpHoldArea">
+    <svg class="fp-svg-ring" viewBox="0 0 160 160">
+      <circle class="fp-ring-bg" cx="80" cy="80" r="75"/>
+      <circle class="fp-ring-prog" id="fpRingProg" cx="80" cy="80" r="75"/>
+    </svg>
+    <div class="fp-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
+        <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+        <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
+        <path d="M2 12a10 10 0 0 1 18-6"/>
+        <path d="M2 16h.01"/>
+        <path d="M21.8 16c.2-2 .131-5.354 0-6"/>
+        <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/>
+        <path d="M8.65 22c.21-.66.45-1.32.57-2"/>
+        <path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
+      </svg>
+    </div>
+  </div>
+  <div class="fp-status" id="fpStatus">TEKAN & TAHAN SIDIK JARI</div>
+
+  <!-- Muncul jika belum login setelah sidik jari selesai -->
+  <div id="fpChoices" class="choice-box hidden">
+    <button class="btn" onclick="openLoginView()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+      Access to Login
+    </button>
+    <a class="btn secondary" href="https://wa.me/628388481956?text=min%20mau%20buy%20acces" target="_blank" rel="noopener noreferrer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4cda88" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      Buy Access
+    </a>
+  </div>
+</section>
+
+<!-- 2. 10-SECOND SAMURAI INTRO ANIMATION -->
+<section id="introScreen" class="overlay-screen hidden">
+  <div class="samurai-bg-moon"></div>
+  <div class="slash-line s1"></div>
+  <div class="slash-line s2"></div>
+  <div id="emberContainer"></div>
+
+  <button class="intro-skip" onclick="finishIntro()">Lewati ✕</button>
+
+  <div class="samurai-stage">
+    <!-- Custom Samurai Kabuto & Crossed Katana SVG -->
+    <svg class="samurai-svg" viewBox="0 0 200 200" fill="none">
+      <!-- Crossed Katana behind -->
+      <line x1="25" y1="168" x2="175" y2="30" stroke="#f5f5f7" stroke-width="4" stroke-linecap="round"/>
+      <line x1="175" y1="168" x2="25" y2="30" stroke="#f5f5f7" stroke-width="4" stroke-linecap="round"/>
+      <line x1="42" y1="152" x2="54" y2="141" stroke="#f3293c" stroke-width="9" stroke-linecap="round"/>
+      <line x1="158" y1="152" x2="146" y2="141" stroke="#f3293c" stroke-width="9" stroke-linecap="round"/>
+      <!-- Samurai Kabuto Crest (Kuwagata horns) -->
+      <path d="M100 72 C75 30, 42 22, 32 45 C52 46, 74 58, 92 84 Z" fill="#f3293c" stroke="#fff" stroke-width="1.5"/>
+      <path d="M100 72 C125 30, 158 22, 168 45 C148 46, 126 58, 108 84 Z" fill="#f3293c" stroke="#fff" stroke-width="1.5"/>
+      <!-- Center Sun Emblem -->
+      <circle cx="100" cy="64" r="10" fill="#ff3b4e" stroke="#fff" stroke-width="2"/>
+      <!-- Helmet Dome -->
+      <path d="M56 105 C56 72, 144 72, 144 105 L154 126 L138 128 L100 112 L62 128 L46 126 Z" fill="#121216" stroke="#f3293c" stroke-width="2.5"/>
+      <!-- Glowing Menpo Eyes -->
+      <path d="M74 114 L94 120 L76 125 Z" fill="#ff2d42"/>
+      <path d="M126 114 L106 120 L124 125 Z" fill="#ff2d42"/>
+      <!-- Mask / Menpo -->
+      <path d="M70 128 L100 119 L130 128 L122 152 L100 162 L78 152 Z" fill="#18181f" stroke="#f3293c" stroke-width="2"/>
+      <path d="M84 140 L100 144 L116 140" stroke="#f3293c" stroke-width="2" stroke-linecap="round"/>
+      <path d="M88 148 L100 151 L112 148" stroke="#f3293c" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <div class="samurai-title">REDXBLACK</div>
+  <div class="samurai-jp">赤と黒 • 武士道</div>
+  <div class="samurai-sub">Powered by BayzXDanz Platform</div>
+  <div class="intro-bar-wrap"><div class="intro-bar" id="introBar"></div></div>
+  <div class="fp-status" id="introCountdown" style="position:relative;z-index:2">10 detik</div>
+</section>
+
+<div class="shell">
+  <!-- 3. LOGIN VIEW -->
+  <section id="loginView" class="login hidden">
+    <div class="login-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.5 17.5L3 6V3h3l11.5 11.5"/>
+        <path d="M13 19l6-6"/>
+        <path d="M16 16l4 4"/>
+        <path d="M19 21l2-2"/>
+      </svg>
+    </div>
+    <h2>Sign In to RedXBlack</h2>
+    <p class="sub">Platform <b>BayzXDanz</b> • Masukkan username dan password.</p>
+    <input id="loginUser" class="field" placeholder="Username" autocomplete="username">
+    <input id="loginPass" class="field" type="password" placeholder="Password" autocomplete="current-password">
+    <button class="btn" style="margin-top:16px" onclick="login()">Log In</button>
+    <button class="btn secondary" style="margin-top:10px" onclick="backToFp()">← Kembali</button>
+    <div class="notice">RedXBlack • Powered by BayzXDanz</div>
+  </section>
+
+  <!-- 4. MAIN APP -->
+  <main id="appView" class="hidden">
+    <header class="top">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/></svg>
+        RedXBlack
+      </div>
+      <button class="gear" onclick="showPage('Accounts')" aria-label="Mode">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </header>
+
+    <!-- HOME -->
+    <section id="pageHome" class="page">
+      <h1>Home</h1><div class="sub">RedXBlack • BayzXDanz Platform</div>
+      <div class="hero" id="heroMedia" role="button" tabindex="0" onclick="document.getElementById('heroPicker').click()">
+        <strong id="heroWordmark">REDXBLACK</strong>
+        <video id="heroVideo" class="hero-preview hidden" muted loop playsinline></video>
+        <img id="heroImage" class="hero-preview hidden" alt="Media dashboard">
+        <span class="hero-hint">TAP UNTUK GANTI FOTO / VIDEO</span>
+      </div>
+      <input id="heroPicker" type="file" accept="image/*,video/*" class="hidden" onchange="setHeroMedia(this)">
+      <div class="card">
+        <div class="profile"><b><span class="online">●</span> <span id="helloName">BayzX</span></b><span class="role" id="helloRole">CEO</span></div>
+        <div class="meta"><div>Device<b id="deviceName">Android Device</b></div><div>Battery<b id="battery">--%</b></div><div>FPS<b>60</b></div></div>
+      </div>
+      <div class="section-title">Quick Actions</div>
+      <div class="quick">
+        <button class="tile" onclick="showPage('Devices')"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span><b>Devices</b></button>
+        <button class="tile" onclick="showPage('Bug')"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="M19 7l-3 2"/><path d="M5 7l3 2"/><path d="M19 19l-3-2"/><path d="M5 19l3-2"/><path d="M20 13h-4"/><path d="M4 13h4"/><path d="M10 4l1 2"/><path d="M14 4l-1 2"/></svg></span><b>Bug Lab</b></button>
+        <button class="tile" onclick="showPage('Tools')"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span><b>Tools</b></button>
+        <button class="tile" onclick="showPage('Accounts')"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><b>Musik & Mode</b></button>
+      </div>
+      <div class="section-title">Jadwal Hari Ini</div>
+      <div class="card">
+        <div class="row"><b>Jadwal salat</b><span class="tag">Perkiraan</span></div>
+        <div class="tableline"><span>Subuh</span><b>04.15</b></div>
+        <div class="tableline"><span>Dzuhur</span><b>11.54</b></div>
+        <div class="tableline"><span>Ashar</span><b>15.20</b></div>
+        <div class="tableline"><span>Maghrib</span><b>18.07</b></div>
+        <div class="tableline"><span>Isya</span><b>19.21</b></div>
+      </div>
+      <div class="section-title">System Status</div>
+      <div class="card">
+        <div class="tableline"><span>Platform</span><b>BayzXDanz</b></div>
+        <div class="tableline"><span>Auto-Login Sidik Jari</span><b class="success">● Aktif</b></div>
+        <div class="tableline"><span>App version</span><b>2.1.0</b></div>
+      </div>
+    </section>
+
+    <!-- BUG LAB -->
+    <section id="pageBug" class="page hidden">
+      <h1>Bug Lab</h1><div class="sub">Area simulasi UI — tidak mengirim gangguan ke perangkat/nomor lain.</div>
+      <div class="card"><div class="row"><b>Sender</b><span class="danger">● Demo only</span></div><p class="muted">Tidak ada sender aktif.</p></div>
+      <div class="card"><b>Target Number</b><input class="field" inputmode="tel" placeholder="+62xxxxxxxxxx"></div>
+      <div class="card"><b>Setting Bug</b>
+        <div class="bug-options">
+          <button class="bug-option selected" onclick="selectBug(this,'Force Close')"><span class="bug-symbol">⊗</span><span>Force Close</span><span class="check">✓</span></button>
+          <button class="bug-option" onclick="selectBug(this,'Blank V1')"><span class="bug-symbol">◌</span><span>Blank V1</span><span class="check"></span></button>
+          <button class="bug-option" onclick="selectBug(this,'Blank V2')"><span class="bug-symbol">◉</span><span>Blank V2</span><span class="check"></span></button>
+          <button class="bug-option" onclick="selectBug(this,'Crash Invisible')"><span class="bug-symbol">◇</span><span>Crash Invisible</span><span class="check"></span></button>
+          <button class="bug-option" onclick="selectBug(this,'Lock Chat')"><span class="bug-symbol">⌑</span><span>Lock Chat</span><span class="check"></span></button>
+          <button class="bug-option" onclick="selectBug(this,'Combo Bug')"><span class="bug-symbol">✣</span><span>Combo Bug</span><span class="check"></span></button>
+        </div>
+        <button class="btn" style="margin-top:15px" onclick="toast('Preview '+selectedBug+' dipilih (simulasi lokal).')">Preview Mode</button>
+      </div>
+    </section>
+
+    <!-- DEVICES -->
+    <section id="pageDevices" class="page hidden">
+      <h1>Devices</h1><div class="sub">Informasi perangkat saat ini</div>
+      <div class="card">
+        <div class="tableline"><span>Device</span><b id="deviceFull">Android</b></div>
+        <div class="tableline"><span>Platform</span><b id="platform">—</b></div>
+        <div class="tableline"><span>Battery</span><b id="battery2">—</b></div>
+        <div class="tableline"><span>Screen</span><b id="screenSize">—</b></div>
+        <div class="tableline"><span>Connection</span><b id="connection">—</b></div>
+      </div>
+      <button class="btn secondary" onclick="refreshDevice()">Refresh device info</button>
+    </section>
+
+    <!-- TOOLS -->
+    <section id="pageTools" class="page hidden">
+      <h1>Tools</h1><div class="sub">Kumpulan fitur RedXBlack</div>
+      <div id="toolsHome" class="tool-grid">
+        <button class="tool-card" onclick="openTool('quran')"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><b>Al-Qur’an</b><small>Juz 1 sampai 30</small></button>
+        <button class="tool-card" onclick="openTool('calc')"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/></svg></span><b>Kalkulator</b><small>Hitung cepat</small></button>
+        <button class="tool-card" onclick="openTool('qr')"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></span><b>Generate QR</b><small>Buat QR dari teks / link</small></button>
+        <button class="tool-card" onclick="openTool('social')"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></span><b>Media Sosial</b><small>YouTube • TikTok • IG</small></button>
+        <button class="tool-card" onclick="openTool('adhan')"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><b>Adzan & Notif</b><small>Jadwal & pengingat salat</small></button>
+      </div>
+      <div id="toolQuran" class="hidden"><div class="row"><button class="btn secondary small" onclick="backTools()">← Tools</button><span class="tag">Al-Qur’an</span></div><h2 style="margin-top:16px">Pilih Juz</h2><div class="juz-grid" id="juzGrid"></div><div id="quranResult" class="card hidden"><div class="row"><b id="juzTitle">Juz</b><span class="tag" id="quranStatus">Memuat</span></div><div id="ayahList"></div></div></div>
+      <div id="toolCalc" class="hidden"><div class="row"><button class="btn secondary small" onclick="backTools()">← Tools</button><span class="tag">Kalkulator</span></div><div class="card" style="margin-top:16px"><input id="calcDisplay" class="calc-display" value="0" readonly><div class="calc-grid"><button class="op" onclick="calcClear()">C</button><button class="op" onclick="calcInput('(')">(</button><button class="op" onclick="calcInput(')')">)</button><button class="op" onclick="calcInput('/')">÷</button><button onclick="calcInput('7')">7</button><button onclick="calcInput('8')">8</button><button onclick="calcInput('9')">9</button><button class="op" onclick="calcInput('*')">×</button><button onclick="calcInput('4')">4</button><button onclick="calcInput('5')">5</button><button onclick="calcInput('6')">6</button><button class="op" onclick="calcInput('-')">−</button><button onclick="calcInput('1')">1</button><button onclick="calcInput('2')">2</button><button onclick="calcInput('3')">3</button><button class="op" onclick="calcInput('+')">+</button><button onclick="calcInput('0')">0</button><button onclick="calcInput('.')">.</button><button onclick="calcBack()">⌫</button><button class="op" onclick="calcResult()">=</button></div></div></div>
+      <div id="toolQr" class="hidden"><div class="row"><button class="btn secondary small" onclick="backTools()">← Tools</button><span class="tag">QR Generator</span></div><div class="card" style="margin-top:16px"><b>Isi teks atau tautan</b><textarea id="qrText" class="field" rows="3" placeholder="Masukkan teks / https://..."></textarea><button class="btn" onclick="generateQR()">Generate QR</button><div id="qrOutput" class="hidden"><img id="qrImage" class="qr-image" alt="QR Code"><a id="qrDownload" class="btn secondary" download="RedXBlack-QR.png">Simpan gambar QR</a></div></div></div>
+      <div id="toolSocial" class="hidden"><div class="row"><button class="btn secondary small" onclick="backTools()">← Tools</button><span class="tag">Media Sosial</span></div><div class="card" style="margin-top:16px"><button class="tool-card" style="width:100%;margin:5px 0" onclick="openExternal('https://www.youtube.com/')"><b>YouTube</b><small>Buka situs resmi</small></button><button class="tool-card" style="width:100%;margin:5px 0" onclick="openExternal('https://www.tiktok.com/')"><b>TikTok</b><small>Buka situs resmi</small></button><button class="tool-card" style="width:100%;margin:5px 0" onclick="openExternal('https://www.instagram.com/')"><b>Instagram</b><small>Buka situs resmi</small></button></div></div>
+      <div id="toolAdhan" class="hidden"><div class="row"><button class="btn secondary small" onclick="backTools()">← Tools</button><span class="tag">Adzan</span></div><div class="card" style="margin-top:16px"><b>Jadwal salat Cikarang</b><div id="prayerTimes"><p class="muted">Tekan tombol untuk memuat.</p></div><button class="btn secondary" onclick="loadPrayerTimes()">Muat jadwal hari ini</button></div></div>
+    </section>
+
+    <!-- MODE (MUSIC + ACCOUNTS) -->
+    <section id="pageAccounts" class="page hidden">
+      <h1>Mode</h1><div class="sub">Musik permanen, manajemen akun & pengaturan</div>
+
+      <!-- FITUR LAGU PERMANEN -->
+      <div class="card">
+        <div class="row"><b>Background Music</b><span class="tag">PERMANEN</span></div>
+        <p class="smallnote">Tambahkan lagu (MP3/M4A/WAV) dari HP. Lagu disimpan di perangkat (IndexedDB) dan tidak akan hilang walau aplikasi ditutup.</p>
+        <input id="musicPicker" type="file" accept="audio/*" class="hidden" onchange="saveMusicFile(this)">
+        <button class="btn" style="margin-top:8px" onclick="document.getElementById('musicPicker').click()">＋ Tambah Lagu</button>
+        <div id="musicBox" class="music-box hidden">
+          <div class="music-title" id="musicName">Tidak ada lagu</div>
+          <div class="music-controls">
+            <button class="btn small" id="musicPlayBtn" onclick="toggleMusic()">▶ Play</button>
+            <input type="range" id="musicVol" class="vol-slider" min="0" max="1" step="0.05" value="0.7" oninput="setMusicVolume(this.value)">
+            <button class="btn secondary small" onclick="deleteMusic()">Hapus</button>
+          </div>
+        </div>
+        <audio id="bgAudio" loop></audio>
+      </div>
+
+      <!-- BUAT AKUN (Hanya Reseller - CEO) -->
+      <div class="card" id="createAccountCard">
+        <div class="row"><b>Buat akun baru</b><span class="tag" id="creatorRole">CEO</span></div>
+        <input id="newUser" class="field" placeholder="Username akun baru">
+        <input id="newPass" class="field" placeholder="Password akun baru">
+        <select id="newRole" class="field"><option>Member</option><option>VIP</option><option>Reseller</option><option>Admin</option><option>Dev</option><option>CEO</option></select>
+        <select id="newDuration" class="field"><option value="1">1 hari</option><option value="5">5 hari</option><option value="7">7 hari</option><option value="30">1 bulan (30 hari)</option><option value="365">1 tahun (365 hari)</option><option value="0">Permanen</option></select>
+        <button class="btn" onclick="createAccount()">＋ Create Account</button>
+      </div>
+      <div class="card hidden" id="createLockedNotice">
+        <div class="row"><b>Akses Buat Akun Terkunci</b><span class="tag danger">RESTRICTED</span></div>
+        <p class="smallnote">Role <b>Member</b> dan <b>VIP</b> tidak dapat membuat akun baru. Hanya role <b>Reseller</b> sampai <b>CEO</b> yang memiliki izin untuk membuat akun.</p>
+      </div>
+
+      <div class="card"><div class="row"><b>Daftar akun</b><span class="tag" id="countUsers">0 akun</span></div><div id="accountList"></div></div>
+      <button class="btn secondary" onclick="logout()">Log out (Ganti Akun)</button>
+    </section>
+  </main>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav id="nav" class="nav hidden">
+  <button class="active" data-page="Home" onclick="showPage('Home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home
+  </button>
+  <button data-page="Bug" onclick="showPage('Bug')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="M19 7l-3 2M5 7l3 2M19 19l-3-2M5 19l3-2M20 13h-4M4 13h4"/></svg>Bug
+  </button>
+  <button data-page="Devices" onclick="showPage('Devices')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>Devices
+  </button>
+  <button data-page="Tools" onclick="showPage('Tools')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Tools
+  </button>
+  <button data-page="Accounts" onclick="showPage('Accounts')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Mode
+  </button>
+</nav>
+
+<!-- LOGIN ERROR POPUP MODAL -->
+<div id="errorModal" class="error-modal-overlay hidden" onclick="if(event.target===this)closeErrorModal()">
+  <div class="error-modal-card">
+    <div class="error-modal-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+    </div>
+    <h3 class="error-modal-title" id="errorModalTitle">Login Gagal</h3>
+    <p class="error-modal-desc" id="errorModalDesc">Username atau password salah.</p>
+    <button class="error-modal-btn" onclick="closeErrorModal()">Close</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const SECRET_USER='BayzX', SECRET_PASS='AbayGanteng 123';
+const SESSION_KEY='rxb_session';
+let current=null, accounts=JSON.parse(localStorage.getItem('rxb_accounts')||'[]');
+if(!accounts.some(a=>a.username===SECRET_USER)){
+  accounts.push({username:SECRET_USER,password:SECRET_PASS,role:'CEO',expires:0,secret:true});
+  save();
+}
+function save(){localStorage.setItem('rxb_accounts',JSON.stringify(accounts))}
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),2400)}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+/* === GENERATE EMBER PARTICLES FOR SAMURAI INTRO === */
+(function initEmbers(){
+  const c=document.getElementById('emberContainer');
+  if(!c)return;
+  for(let i=0;i<18;i++){
+    const e=document.createElement('div');
+    e.className='ember';
+    e.style.left=Math.random()*100+'%';
+    e.style.animationDelay=(Math.random()*4)+'s';
+    e.style.animationDuration=(3+Math.random()*3)+'s';
+    c.appendChild(e);
+  }
+})();
+
+/* === 1. FINGERPRINT PRESS & HOLD === */
+const fpArea=document.getElementById('fpHoldArea');
+const fpRing=document.getElementById('fpRingProg');
+const fpStatus=document.getElementById('fpStatus');
+const fpChoices=document.getElementById('fpChoices');
+let holdTimer=null, holdStart=0, HOLD_MS=1200, fpDone=false;
+
+function startHold(e){
+  if(fpDone)return;
+  e.preventDefault();
+  fpArea.classList.add('holding');
+  fpStatus.textContent='MEMINDAI...';
+  holdStart=performance.now();
+  if(navigator.vibrate)navigator.vibrate(25);
+  cancelAnimationFrame(holdTimer);
+  const step=(now)=>{
+    let p=Math.min(1,(now-holdStart)/HOLD_MS);
+    fpRing.style.strokeDashoffset=471*(1-p);
+    if(p>=1){
+      fpDone=true;
+      fpArea.classList.remove('holding');
+      if(navigator.vibrate)navigator.vibrate([40,40,60]);
+      onFingerprintSuccess();
+      return;
+    }
+    holdTimer=requestAnimationFrame(step);
+  };
+  holdTimer=requestAnimationFrame(step);
+}
+function cancelHold(){
+  if(fpDone)return;
+  cancelAnimationFrame(holdTimer);
+  fpArea.classList.remove('holding');
+  fpRing.style.strokeDashoffset=471;
+  fpStatus.textContent='TEKAN & TAHAN SIDIK JARI';
+}
+fpArea.addEventListener('pointerdown',startHold);
+fpArea.addEventListener('pointerup',cancelHold);
+fpArea.addEventListener('pointerleave',cancelHold);
+fpArea.addEventListener('pointercancel',cancelHold);
+
+function onFingerprintSuccess(){
+  const savedUser=localStorage.getItem(SESSION_KEY);
+  const found=savedUser?accounts.find(a=>a.username===savedUser):null;
+  if(found && (!found.expires || Date.now()<=found.expires)){
+    current=found;
+    fpStatus.textContent='AKSES DITERIMA • '+found.username;
+    setTimeout(()=>{
+      document.getElementById('fpScreen').classList.add('hidden');
+      enterApp();
+    },350);
+  }else{
+    fpStatus.textContent='PILIH AKSES MASUK';
+    fpChoices.classList.remove('hidden');
+  }
+}
+function openLoginView(){
+  document.getElementById('fpScreen').classList.add('hidden');
+  document.getElementById('loginView').classList.remove('hidden');
+}
+function backToFp(){
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('fpScreen').classList.remove('hidden');
+  fpDone=false;
+  fpRing.style.strokeDashoffset=471;
+  fpStatus.textContent='TEKAN & TAHAN SIDIK JARI';
+}
+
+/* === 2. LOGIN & 10s SAMURAI INTRO === */
+function showErrorModal(title,desc){
+  document.getElementById('errorModalTitle').textContent=title||'Login Gagal';
+  document.getElementById('errorModalDesc').textContent=desc||'Username atau password salah.';
+  document.getElementById('errorModal').classList.remove('hidden');
+  if(navigator.vibrate)navigator.vibrate([50,30,50]);
+}
+function closeErrorModal(){
+  document.getElementById('errorModal').classList.add('hidden');
+}
+let introInterval=null;
+function login(){
+  let u=document.getElementById('loginUser').value.trim(),p=document.getElementById('loginPass').value;
+  let a=accounts.find(x=>x.username===u&&x.password===p);
+  if(!a){showErrorModal('Login Gagal','Username atau password salah.');return}
+  if(a.expires&&Date.now()>a.expires){showErrorModal('Akses Berakhir','Masa aktif akun sudah habis. Hubungi Reseller–CEO untuk perpanjang.');return}
+  current=a;
+  localStorage.setItem(SESSION_KEY,a.username);
+  document.getElementById('loginView').classList.add('hidden');
+  startIntro();
+}
+function startIntro(){
+  const scr=document.getElementById('introScreen');
+  const bar=document.getElementById('introBar');
+  const txt=document.getElementById('introCountdown');
+  scr.classList.remove('hidden');
+  let start=Date.now(), dur=10000;
+  clearInterval(introInterval);
+  introInterval=setInterval(()=>{
+    let elapsed=Date.now()-start;
+    let pct=Math.min(100,(elapsed/dur)*100);
+    let rem=Math.max(0,Math.ceil((dur-elapsed)/1000));
+    bar.style.width=pct+'%';
+    txt.textContent=rem+' detik';
+    if(elapsed>=dur){finishIntro();}
+  },100);
+}
+function finishIntro(){
+  clearInterval(introInterval);
+  document.getElementById('introScreen').classList.add('hidden');
+  enterApp();
+}
+function enterApp(){
+  document.getElementById('appView').classList.remove('hidden');
+  document.getElementById('nav').classList.remove('hidden');
+  document.getElementById('helloName').textContent=current.username;
+  document.getElementById('helloRole').textContent=current.role;
+  document.getElementById('creatorRole').textContent=current.role;
+  updateCreateAccessUI();
+  showPage('Home');
+  refreshDevice();
+  renderAccounts();
+  loadSavedMusic();
+}
+function logout(){
+  current=null;
+  localStorage.removeItem(SESSION_KEY);
+  document.getElementById('appView').classList.add('hidden');
+  document.getElementById('nav').classList.add('hidden');
+  document.getElementById('loginPass').value='';
+  fpDone=false;
+  fpRing.style.strokeDashoffset=471;
+  fpChoices.classList.add('hidden');
+  fpStatus.textContent='TEKAN & TAHAN SIDIK JARI';
+  document.getElementById('fpScreen').classList.remove('hidden');
+}
+
+/* === 3. INDEXEDDB PERSISTENT MUSIC === */
+let musicDB=null;
+function openMusicDB(){
+  return new Promise((res,rej)=>{
+    const req=indexedDB.open('RedXBlackMusicDB',1);
+    req.onupgradeneeded=()=>{req.result.createObjectStore('tracks')};
+    req.onsuccess=()=>res(req.result);
+    req.onerror=()=>rej(req.error);
+  });
+}
+async function saveMusicFile(input){
+  const file=input.files&&input.files[0];
+  if(!file)return;
+  try{
+    const db=musicDB||await openMusicDB();musicDB=db;
+    const tx=db.transaction('tracks','readwrite');
+    tx.objectStore('tracks').put({name:file.name,blob:file},'main_track');
+    tx.oncomplete=()=>{
+      applyMusicTrack(file.name,file,true);
+      toast('Lagu disimpan permanen!');
+    };
+  }catch(e){toast('Gagal menyimpan lagu')}
+}
+async function loadSavedMusic(){
+  try{
+    const db=musicDB||await openMusicDB();musicDB=db;
+    const tx=db.transaction('tracks','readonly');
+    const req=tx.objectStore('tracks').get('main_track');
+    req.onsuccess=()=>{
+      if(req.result)applyMusicTrack(req.result.name,req.result.blob,false);
+    };
+  }catch(e){}
+}
+function applyMusicTrack(name,blob,autoPlay){
+  const audio=document.getElementById('bgAudio');
+  audio.src=URL.createObjectURL(blob);
+  audio.volume=document.getElementById('musicVol').value;
+  document.getElementById('musicName').textContent=name;
+  document.getElementById('musicBox').classList.remove('hidden');
+  if(autoPlay){
+    audio.play().then(()=>document.getElementById('musicPlayBtn').textContent='❚❚ Pause').catch(()=>{});
+  }
+}
+function toggleMusic(){
+  const audio=document.getElementById('bgAudio');
+  const btn=document.getElementById('musicPlayBtn');
+  if(audio.paused){audio.play().then(()=>btn.textContent='❚❚ Pause').catch(()=>{});}
+  else{audio.pause();btn.textContent='▶ Play';}
+}
+function setMusicVolume(v){document.getElementById('bgAudio').volume=v}
+async function deleteMusic(){
+  const audio=document.getElementById('bgAudio');
+  audio.pause();audio.removeAttribute('src');
+  document.getElementById('musicBox').classList.add('hidden');
+  document.getElementById('musicPlayBtn').textContent='▶ Play';
+  try{
+    const db=musicDB||await openMusicDB();musicDB=db;
+    db.transaction('tracks','readwrite').objectStore('tracks').delete('main_track');
+    toast('Lagu dihapus');
+  }catch(e){}
+}
+
+/* === 4. NAVIGATION, ACCOUNTS, TOOLS === */
+function showPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));
+  document.getElementById('page'+p).classList.remove('hidden');
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));
+  if(p==='Accounts')renderAccounts();
+  window.scrollTo(0,0);
+}
+function canCreate(role){const rank={Member:0,VIP:1,Reseller:2,Admin:3,Dev:4,CEO:5};return current&&rank[role]<=rank[current.role]&&!['Member','VIP'].includes(current.role)}
+function createAccount(){
+  if(!current||!['Reseller','Admin','Dev','CEO'].includes(current.role)){toast('Member & VIP tidak bisa membuat akun');return}
+  let u=document.getElementById('newUser').value.trim(),p=document.getElementById('newPass').value,r=document.getElementById('newRole').value,d=Number(document.getElementById('newDuration').value);
+  if(!u||!p){toast('Isi username & password');return}
+  if(accounts.some(a=>a.username.toLowerCase()===u.toLowerCase())){toast('Username sudah ada');return}
+  if(!canCreate(r)){toast('Role terlalu tinggi');return}
+  accounts.push({username:u,password:p,role:r,expires:d?Date.now()+d*86400000:0,secret:false});
+  save();document.getElementById('newUser').value='';document.getElementById('newPass').value='';
+  renderAccounts();toast('Akun berhasil dibuat');
+}
+function updateCreateAccessUI(){
+  const can=['Reseller','Admin','Dev','CEO'].includes(current&&current.role);
+  const card=document.getElementById('createAccountCard');
+  const lock=document.getElementById('createLockedNotice');
+  if(card)card.classList.toggle('hidden',!can);
+  if(lock)lock.classList.toggle('hidden',can);
+}
+function renderAccounts(){
+  updateCreateAccessUI();
+  let box=document.getElementById('accountList');if(!box)return;
+  box.innerHTML='';
+  document.getElementById('countUsers').textContent=accounts.length+' akun';
+  accounts.forEach(a=>{
+    let div=document.createElement('div');div.className='tableline';
+    let expiry=a.expires?new Date(a.expires).toLocaleDateString('id-ID'):'Permanen';
+    div.innerHTML='<span><b>'+escapeHtml(a.username)+'</b><br><small class="muted">'+a.role+' • '+expiry+'</small></span><span class="tag">'+(a.secret?'RAHASIA':'AKUN')+'</span>';
+    box.appendChild(div);
+  });
+}
+let selectedBug='Force Close';
+function selectBug(btn,name){selectedBug=name;document.querySelectorAll('.bug-option').forEach(x=>{x.classList.remove('selected');x.querySelector('.check').textContent=''});btn.classList.add('selected');btn.querySelector('.check').textContent='✓'}
+function setHeroMedia(input){const file=input.files&&input.files[0];if(!file)return;const url=URL.createObjectURL(file);const img=document.getElementById('heroImage'),vid=document.getElementById('heroVideo'),word=document.getElementById('heroWordmark');if(file.type.startsWith('video/')){img.classList.add('hidden');vid.src=url;vid.classList.remove('hidden');vid.play().catch(()=>{});}else if(file.type.startsWith('image/')){vid.pause();vid.removeAttribute('src');vid.classList.add('hidden');img.src=url;img.classList.remove('hidden');}word.classList.add('hidden')}
+function openTool(name){document.getElementById('toolsHome').classList.add('hidden');['quran','calc','qr','social','adhan'].forEach(k=>document.getElementById('tool'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('hidden',k!==name));if(name==='quran')buildJuzGrid();if(name==='adhan')loadPrayerTimes()}
+function backTools(){document.getElementById('toolsHome').classList.remove('hidden');['quran','calc','qr','social','adhan'].forEach(k=>document.getElementById('tool'+k.charAt(0).toUpperCase()+k.slice(1)).classList.add('hidden'))}
+function openExternal(u){window.open(u,'_blank','noopener,noreferrer')}
+function buildJuzGrid(){let g=document.getElementById('juzGrid');if(g.children.length)return;for(let i=1;i<=30;i++){let b=document.createElement('button');b.className='juz-btn';b.textContent='Juz '+i;b.onclick=()=>loadJuz(i,b);g.appendChild(b)}}
+async function loadJuz(n,btn){document.querySelectorAll('.juz-btn').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');let box=document.getElementById('quranResult'),list=document.getElementById('ayahList');box.classList.remove('hidden');document.getElementById('juzTitle').textContent='Al-Qur’an • Juz '+n;document.getElementById('quranStatus').textContent='Memuat…';list.innerHTML='';try{let r=await fetch('https://api.alquran.cloud/v1/juz/'+n+'/quran-uthmani');let j=await r.json();j.data.ayahs.forEach(a=>{let d=document.createElement('div');d.className='ayah';d.innerHTML='<div class="ayah-ar">'+a.text+'</div><div class="ayah-meta">'+(a.surah.englishName||'Surah '+a.surah.number)+' • Ayat '+a.numberInSurah+'</div>';list.appendChild(d)});document.getElementById('quranStatus').textContent=j.data.ayahs.length+' ayat'}catch(e){document.getElementById('quranStatus').textContent='Gagal memuat'}}
+let calcExpr='';function calcInput(v){calcExpr+=v;document.getElementById('calcDisplay').value=calcExpr}function calcClear(){calcExpr='';document.getElementById('calcDisplay').value='0'}function calcBack(){calcExpr=calcExpr.slice(0,-1);document.getElementById('calcDisplay').value=calcExpr||'0'}function calcResult(){try{if(!/^[0-9+*/().\s-]+$/.test(calcExpr))throw 0;let v=Function('"use strict";return ('+calcExpr+')')();calcExpr=String(Math.round(v*1e10)/1e10);document.getElementById('calcDisplay').value=calcExpr}catch(e){document.getElementById('calcDisplay').value='Error';calcExpr=''}}
+function generateQR(){let t=document.getElementById('qrText').value.trim();if(!t){toast('Isi teks dahulu');return}let u='https://api.qrserver.com/v1/create-qr-code/?size=600x600&format=png&data='+encodeURIComponent(t);document.getElementById('qrImage').src=u;document.getElementById('qrDownload').href=u;document.getElementById('qrOutput').classList.remove('hidden')}
+async function loadPrayerTimes(){let box=document.getElementById('prayerTimes');box.innerHTML='<p class="muted">Memuat…</p>';try{let r=await fetch('https://api.aladhan.com/v1/timingsByCity?city=Cikarang&country=Indonesia&method=20');let j=await r.json(),t=j.data.timings;box.innerHTML=[['Subuh','Fajr'],['Dzuhur','Dhuhr'],['Ashar','Asr'],['Maghrib','Maghrib'],['Isya','Isha']].map(([l,k])=>'<div class="tableline"><span>'+l+'</span><b>'+String(t[k]).slice(0,5)+'</b></div>').join('')}catch(e){box.innerHTML='<p class="smallnote">Gagal memuat jadwal.</p>'}}
+function refreshDevice(){let ua=navigator.userAgent,m=ua.match(/Android[^;)]*;\s*([^;)]+)/i),name=m?m[1].trim():(/iPhone/i.test(ua)?'iPhone':'Mobile Device');document.getElementById('deviceName').textContent=name;document.getElementById('deviceFull').textContent=name;document.getElementById('platform').textContent=navigator.platform||'Mobile';document.getElementById('screenSize').textContent=screen.width+' × '+screen.height;document.getElementById('connection').textContent=navigator.onLine?'Online':'Offline';if(navigator.getBattery){navigator.getBattery().then(b=>{let v=Math.round(b.level*100)+'%';document.getElementById('battery').textContent=v;document.getElementById('battery2').textContent=v}).catch(()=>{})}}
+</script>
+</body>
+</html>
